@@ -1,5 +1,20 @@
 export type UserRole = 'student' | 'faculty' | 'admin';
 
+export type EnrollmentStatus = 'Active' | 'On Leave' | 'Graduated' | 'Inactive';
+
+export interface UserProfileRecord {
+  id: string;
+  email: string;
+  fullName: string;
+  role: UserRole;
+  departmentId: string | null;
+  designation: string;
+  avatarInitials: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface User {
   id: string;
   name: string;
@@ -8,33 +23,70 @@ export interface User {
   departmentId: string;
   designation: string;
   avatarInitials: string;
+  isActive?: boolean;
   linkedStudentId?: string;
   linkedFacultyId?: string;
 }
 
 export interface Student {
   id: string;
+  userId?: string | null;
+  studentId?: string;
   rollNumber: string;
   name: string;
   email: string;
+  departmentId?: string;
   department: string;
+  course?: string;
+  academicYear?: number;
   semester: number;
+  division?: string;
   section: string;
   cgpa: number;
   phone: string;
+  dateOfBirth?: string | null;
+  admissionDate?: string;
+  enrollmentStatus?: EnrollmentStatus;
+  profileImageUrl?: string | null;
   hostelBlock?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface StudentFormInput {
+  fullName: string;
+  studentId: string;
+  email: string;
+  phone: string;
+  departmentId: string;
+  course: string;
+  academicYear: number;
+  semester: number;
+  division: string;
+  rollNumber: string;
+  admissionDate: string;
+  dateOfBirth?: string;
+  hostelBlock?: string;
+  cgpa?: number;
+  enrollmentStatus?: EnrollmentStatus;
+  provisionAccount?: boolean;
+  temporaryPassword?: string;
 }
 
 export interface Faculty {
   id: string;
+  userId?: string | null;
   employeeId: string;
   name: string;
   email: string;
+  phone?: string;
+  departmentId?: string;
   department: string;
   designation: string;
   specialization: string;
   officeLocation: string;
   assignedServiceDepartmentId?: string;
+  status?: 'Active' | 'On Leave' | 'Inactive';
 }
 
 export interface Department {
@@ -77,11 +129,13 @@ export interface RequestActivityEntry {
 
 export interface CampusRequest {
   id: string;
+  requestCode?: string;
   title: string;
   description: string;
   category: RequestCategory;
   location: string;
   requesterId: string;
+  requesterUserId?: string;
   requesterName: string;
   requesterRole: UserRole;
   peopleAffected: number;
@@ -107,6 +161,7 @@ export interface Subject {
   name: string;
   credits: number;
   semester: number;
+  departmentId?: string;
   facultyId: string;
   facultyName: string;
   room: string;
@@ -132,7 +187,7 @@ export interface AttendanceRecord {
   id: string;
   studentId: string;
   subjectId: string;
-  date: string; // YYYY-MM-DD
+  date: string;
   status: AttendanceStatus;
   markedByFacultyId: string;
 }
@@ -148,7 +203,7 @@ export interface Assignment {
   subjectName: string;
   facultyId: string;
   facultyName: string;
-  dueDate: string; // ISO date
+  dueDate: string;
   maxMarks: number;
   statusByStudent: Record<string, AssignmentStatus>;
   publishedAt: string;
@@ -239,8 +294,8 @@ export interface DepartmentRoutingRule {
 }
 
 export interface CampusConfig {
-  attendanceThreshold: number; // e.g., 75
-  overdueHoursThreshold: number; // e.g., 48
+  attendanceThreshold: number;
+  overdueHoursThreshold: number;
   departmentRules: DepartmentRoutingRule[];
 }
 
@@ -248,6 +303,7 @@ export interface CampusDatabase {
   schemaVersion: number;
   lastUpdated: string;
   users: User[];
+  userProfiles?: UserProfileRecord[];
   students: Student[];
   faculty: Faculty[];
   departments: Department[];

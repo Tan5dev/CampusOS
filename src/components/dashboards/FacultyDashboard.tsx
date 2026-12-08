@@ -125,8 +125,8 @@ export function FacultyDashboard({
     <DashboardGrid
       leftPanel={
         <WelcomePanel
-          userName={facultyProfile.name}
-          roleLabel={`Faculty Workspace · ${facultyProfile.employeeId} · ${facultyProfile.department}`}
+          userName={facultyProfile?.name ?? user.name}
+          roleLabel={`Faculty Workspace · ${facultyProfile?.employeeId ?? 'Faculty'} · ${facultyProfile?.department ?? 'Academic'}`}
           stats={welcomeStats}
           primaryActionLabel="Mark Attendance"
           onPrimaryAction={() => onNavigate('attendance')}
@@ -167,7 +167,7 @@ export function FacultyDashboard({
             trendTone={lowAttendanceStudents.length > 0 ? 'warning' : 'positive'}
             sublabel="require outreach"
             icon={Users}
-            onClick={() => onNavigate('people')}
+            onClick={() => onNavigate('student-management')}
           />
           <MetricCard
             label="Active Assignments"
@@ -244,8 +244,8 @@ export function FacultyDashboard({
             <AnalyticsCard
               title="Students Requiring Attention"
               subtitle={`Below ${db.config.attendanceThreshold}% attendance threshold`}
-              actionLabel="Student Overview"
-              onAction={() => onNavigate('people')}
+              actionLabel="Student Management"
+              onAction={() => onNavigate('student-management')}
             >
               <div className="divide-y divide-white/[0.06]">
                 {lowAttendanceStudents.slice(0, 4).map((item) => (

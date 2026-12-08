@@ -12,10 +12,12 @@ import {
   Compass,
   Cpu,
   FileText,
+  GraduationCap,
   Inbox,
   LayoutDashboard,
+  LogOut,
   Settings,
-  ShieldAlert,
+  ShieldCheck,
   Users,
   X,
 } from 'lucide-react';
@@ -31,6 +33,7 @@ interface SidebarProps {
   onToggleCollapse: () => void;
   onCloseMobile: () => void;
   onSelectView: (view: string) => void;
+  onSignOut: () => void;
 }
 
 const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -44,6 +47,7 @@ const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   timetable: CalendarClock,
   intelligence: Cpu,
   'campus-ai': Bot,
+  'student-management': GraduationCap,
   departments: Building2,
   people: Users,
   analytics: BarChart3,
@@ -61,6 +65,7 @@ export function Sidebar({
   onToggleCollapse,
   onCloseMobile,
   onSelectView,
+  onSignOut,
 }: SidebarProps) {
   const groupedItems = getGroupedNavItems(activeUser.role);
 
@@ -172,25 +177,36 @@ export function Sidebar({
           })}
         </nav>
 
-        {/* Demo Mode Transparency Footer */}
+        {/* Authenticated Session & Sign Out Footer */}
         <div className="border-t border-white/[0.08] p-3 shrink-0">
           {!collapsed ? (
-            <div className="rounded-xl border border-white/[0.08] bg-[#201E2C]/70 p-3">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#C4B5FD]">
-                <ShieldAlert className="h-3.5 w-3.5 text-[#A78BFA] shrink-0" aria-hidden="true" />
-                <span>DEMO MODE</span>
+            <div className="rounded-xl border border-white/[0.08] bg-[#201E2C]/70 p-3 space-y-2.5">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#67E8F9] capitalize">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#67E8F9] shrink-0" aria-hidden="true" />
+                <span>{activeUser.role} Session</span>
               </div>
-              <p className="mt-1 text-[11px] leading-relaxed text-[#A6A1B5]">
-                Role switcher is for evaluation only. Data persists in this browser&apos;s LocalStorage.
+              <p className="text-[11px] leading-relaxed text-[#A6A1B5] truncate">
+                {activeUser.email}
               </p>
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#292638] px-3 py-1.5 text-xs font-medium text-[#F5F3FF] hover:border-rose-400/40 hover:text-rose-200 transition-colors"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>Sign Out</span>
+              </button>
             </div>
           ) : (
-            <div
-              className="flex justify-center py-1 text-[#A78BFA]"
-              title="DEMO MODE: Browser LocalStorage only"
+            <button
+              type="button"
+              onClick={onSignOut}
+              title="Sign Out"
+              aria-label="Sign Out"
+              className="w-full flex justify-center py-1.5 text-[#A6A1B5] hover:text-rose-200"
             >
-              <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-            </div>
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+            </button>
           )}
         </div>
       </aside>

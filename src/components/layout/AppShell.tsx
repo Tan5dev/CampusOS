@@ -9,10 +9,12 @@ interface AppShellProps {
   activeView: string;
   selectedCampusZone: string;
   timeframe: TimeframeView;
+  isDemoMode?: boolean;
+  onSwitchDemoRole?: (role: UserRole) => void;
   onChangeCampusZone: (zone: string) => void;
   onChangeTimeframe: (tf: TimeframeView) => void;
   onSelectView: (view: string, entityId?: string) => void;
-  onSwitchRole: (role: UserRole) => void;
+  onSignOut: () => void;
   onMarkNotificationRead: (id: string) => void;
   onMarkAllRead: () => void;
   children: React.ReactNode;
@@ -24,10 +26,12 @@ export function AppShell({
   activeView,
   selectedCampusZone,
   timeframe,
+  isDemoMode,
+  onSwitchDemoRole,
   onChangeCampusZone,
   onChangeTimeframe,
   onSelectView,
-  onSwitchRole,
+  onSignOut,
   onMarkNotificationRead,
   onMarkAllRead,
   children,
@@ -52,6 +56,7 @@ export function AppShell({
         onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
         onCloseMobile={() => setMobileMenuOpen(false)}
         onSelectView={(v) => onSelectView(v)}
+        onSignOut={onSignOut}
       />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -61,11 +66,13 @@ export function AppShell({
           activeView={activeView}
           selectedCampusZone={selectedCampusZone}
           timeframe={timeframe}
+          isDemoMode={isDemoMode}
+          onSwitchDemoRole={onSwitchDemoRole}
           onChangeCampusZone={onChangeCampusZone}
           onChangeTimeframe={onChangeTimeframe}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onSelectView={onSelectView}
-          onSwitchRole={onSwitchRole}
+          onSignOut={onSignOut}
           onMarkNotificationRead={onMarkNotificationRead}
           onMarkAllRead={onMarkAllRead}
         />

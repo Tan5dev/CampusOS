@@ -145,8 +145,8 @@ export function StudentDashboard({
     <DashboardGrid
       leftPanel={
         <WelcomePanel
-          userName={student.name.split(' ')[0]}
-          roleLabel={`Student Workspace · ${student.rollNumber} · Sem ${student.semester}`}
+          userName={(student?.name ?? user.name).split(' ')[0]}
+          roleLabel={`Student Workspace · ${student?.rollNumber ?? 'Enrolled'} · Sem ${student?.semester ?? 1}`}
           stats={welcomeStats}
           primaryActionLabel="Raise Campus Request"
           onPrimaryAction={onOpenNewRequest}
@@ -182,8 +182,8 @@ export function StudentDashboard({
           />
           <MetricCard
             label="Academic CGPA"
-            value={student.cgpa.toFixed(2)}
-            trend={`Sem ${student.semester}`}
+            value={(student?.cgpa ?? 0).toFixed(2)}
+            trend={`Sem ${student?.semester ?? 1}`}
             trendTone="positive"
             sublabel={`${db.exams.length} upcoming exams`}
             icon={GraduationCap}
@@ -263,7 +263,7 @@ export function StudentDashboard({
           <div className="lg:col-span-4">
             <AnalyticsCard
               title={`${todaysClasses.length > 0 ? "Today's" : displayDay} Classes`}
-              subtitle={`Section ${student.section} · ${scheduleSlots.length} sessions`}
+              subtitle={`Section ${student?.section ?? 'A'} · ${scheduleSlots.length} sessions`}
               actionLabel="Timetable"
               onAction={() => onNavigate('timetable')}
             >

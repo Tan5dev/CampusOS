@@ -24,7 +24,7 @@ const ACTIVE_USER_KEY = 'campusos_active_role_v1';
 
 /**
  * Storage Adapter interface so LocalStorage can be cleanly swapped with a
- * Supabase client adapter later without changing UI components.
+ * Cloud Firestore adapter without changing UI components.
  */
 export interface CampusStorageAdapter {
   load(): CampusDatabase;

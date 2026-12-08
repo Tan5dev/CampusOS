@@ -1,0 +1,627 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Trusted CampusOS user profile and RBAC role assignment keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "faculty", "admin"],
+          "maxLength": 16
+        },
+        "departmentId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "designation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "avatarInitials": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "linkedStudentId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "linkedFacultyId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "fullName", "role", "designation", "avatarInitials", "isActive", "createdAt", "updatedAt"]
+    },
+    "NotificationReadReceipt": {
+      "title": "NotificationReadReceipt",
+      "description": "Per-user read receipt for a campus notification.",
+      "type": "object",
+      "properties": {
+        "notificationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "readAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["notificationId", "userId", "readAt"]
+    },
+    "UserEventAction": {
+      "title": "UserEventAction",
+      "description": "Per-user bookmark and registration status for a campus event.",
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bookmarked": {
+          "type": "boolean"
+        },
+        "registered": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["eventId", "userId", "bookmarked", "registered", "updatedAt"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "Operational or academic department responsible for Campus Desk SLA routing and academic structure.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 16
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "headName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "contactEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "slaHours": {
+          "type": "number"
+        },
+        "categoriesHandled": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["code", "name", "headName", "contactEmail", "slaHours", "categoriesHandled", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student information system record containing academic enrollment and restricted PII.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40
+        },
+        "rollNumber": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 32
+        },
+        "departmentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "departmentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "course": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "academicYear": {
+          "type": "number"
+        },
+        "semester": {
+          "type": "number"
+        },
+        "division": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "cgpa": {
+          "type": "number"
+        },
+        "admissionDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "hostelBlock": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "enrollmentStatus": {
+          "type": "string",
+          "enum": ["Active", "On Leave", "Graduated", "Inactive"],
+          "maxLength": 24
+        },
+        "createdByUserId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["studentId", "rollNumber", "fullName", "email", "phone", "departmentId", "departmentName", "course", "academicYear", "semester", "division", "cgpa", "admissionDate", "enrollmentStatus", "createdByUserId", "createdAt", "updatedAt"]
+    },
+    "FacultyMember": {
+      "title": "FacultyMember",
+      "description": "Faculty directory record managed by administrators.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "employeeId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "departmentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "departmentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "designation": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "specialization": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "officeLocation": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "assignedServiceDepartmentId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "On Leave", "Inactive"],
+          "maxLength": 24
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["employeeId", "fullName", "email", "departmentId", "departmentName", "designation", "specialization", "officeLocation", "status", "createdAt", "updatedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Academic course subject catalog entry.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "credits": { "type": "number" },
+        "semester": { "type": "number" },
+        "departmentId": { "type": "string", "maxLength": 64 },
+        "facultyId": { "type": "string", "maxLength": 64 },
+        "facultyName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "room": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "credits", "semester", "facultyName", "room", "createdAt", "updatedAt"]
+    },
+    "TimetableSlot": {
+      "title": "TimetableSlot",
+      "description": "Scheduled weekly class slot.",
+      "type": "object",
+      "properties": {
+        "day": {
+          "type": "string",
+          "enum": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+          "maxLength": 16
+        },
+        "startTime": { "type": "string", "minLength": 4, "maxLength": 16 },
+        "endTime": { "type": "string", "minLength": 4, "maxLength": 16 },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "facultyId": { "type": "string", "maxLength": 64 },
+        "room": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slotType": { "type": "string", "enum": ["Lecture", "Lab", "Tutorial"], "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["day", "startTime", "endTime", "subjectId", "room", "slotType", "createdAt", "updatedAt"]
+    },
+    "ExamSchedule": {
+      "title": "ExamSchedule",
+      "description": "Scheduled examination entry.",
+      "type": "object",
+      "properties": {
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "examType": { "type": "string", "enum": ["Mid-Semester", "End-Semester", "Practical Viva"], "maxLength": 32 },
+        "date": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "startTime": { "type": "string", "minLength": 4, "maxLength": 16 },
+        "endTime": { "type": "string", "minLength": 4, "maxLength": 16 },
+        "venue": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "syllabusUnits": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subjectId", "examType", "date", "startTime", "endTime", "venue", "syllabusUnits", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Per-student per-subject class attendance record.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "studentUserId": { "type": "string", "maxLength": 128 },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "date": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "status": { "type": "string", "enum": ["Present", "Absent"], "maxLength": 16 },
+        "markedByFacultyId": { "type": "string", "maxLength": 64 },
+        "markedByUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "subjectId", "date", "status", "markedByUserId", "createdAt", "updatedAt"]
+    },
+    "Assignment": {
+      "title": "Assignment",
+      "description": "Coursework assignment published by faculty.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 2000 },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "facultyId": { "type": "string", "maxLength": 64 },
+        "facultyName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "createdByUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "dueDate": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "maxMarks": { "type": "number" },
+        "publishedAt": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "subjectId", "facultyName", "createdByUserId", "dueDate", "maxMarks", "publishedAt", "createdAt", "updatedAt"]
+    },
+    "AssignmentSubmission": {
+      "title": "AssignmentSubmission",
+      "description": "Student-scoped status record for an assignment.",
+      "type": "object",
+      "properties": {
+        "assignmentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "studentUserId": { "type": "string", "maxLength": 128 },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Submitted", "Evaluated", "Overdue"],
+          "maxLength": 24
+        },
+        "updatedByUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["assignmentId", "studentId", "status", "updatedByUserId", "createdAt", "updatedAt"]
+    },
+    "CampusRequest": {
+      "title": "CampusRequest",
+      "description": "Campus Desk signal/ticket processed through the Campus Intelligence Engine.",
+      "type": "object",
+      "properties": {
+        "requestCode": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "description": { "type": "string", "minLength": 3, "maxLength": 2000 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "requesterUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "requesterId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "requesterName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "requesterRole": { "type": "string", "enum": ["student", "faculty", "admin"], "maxLength": 16 },
+        "peopleAffected": { "type": "number" },
+        "safetyImpact": { "type": "string", "enum": ["None", "Low", "Moderate", "High", "Critical"], "maxLength": 16 },
+        "operationalDisruption": { "type": "string", "enum": ["Minimal", "Moderate", "Significant", "Severe"], "maxLength": 20 },
+        "priorityScore": { "type": "number" },
+        "priorityLevel": { "type": "string", "enum": ["Critical", "High", "Medium", "Low"], "maxLength": 16 },
+        "recommendedDepartmentId": { "type": "string", "maxLength": 64 },
+        "assignedDepartmentId": { "type": "string", "maxLength": 64 },
+        "assignedToName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "assignedFacultyId": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["Reported", "Assigned", "In Progress", "Resolved"], "maxLength": 24 },
+        "resolvedAt": { "type": "string", "maxLength": 64 },
+        "resolutionNotes": { "type": "string", "maxLength": 1000 },
+        "activityHistory": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestCode", "title", "description", "category", "location", "requesterUserId", "requesterId", "requesterName", "requesterRole", "peopleAffected", "safetyImpact", "operationalDisruption", "priorityScore", "priorityLevel", "assignedToName", "status", "activityHistory", "createdAt", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Campus Connect notice published by faculty or administrators.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "content": { "type": "string", "minLength": 2, "maxLength": 3000 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "priority": { "type": "string", "enum": ["General", "Important", "Urgent"], "maxLength": 20 },
+        "authorUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "authorRole": { "type": "string", "enum": ["student", "faculty", "admin"], "maxLength": 16 },
+        "targetAudience": { "type": "string", "enum": ["All Campus", "Students", "Faculty"], "maxLength": 24 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "category", "priority", "authorUserId", "authorName", "authorRole", "targetAudience", "createdAt", "updatedAt"]
+    },
+    "CampusEvent": {
+      "title": "CampusEvent",
+      "description": "Campus Connect event item.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 2000 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "organizer": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "date": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "time": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "venue": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "capacity": { "type": "number" },
+        "registeredCount": { "type": "number" },
+        "createdByUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "category", "organizer", "date", "time", "venue", "capacity", "registeredCount", "createdByUserId", "createdAt", "updatedAt"]
+    },
+    "CampusNotification": {
+      "title": "CampusNotification",
+      "description": "Role-scoped operational or academic notification.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "type": { "type": "string", "enum": ["request", "assignment", "announcement", "attendance", "system"], "maxLength": 24 },
+        "targetRoles": { "type": "array" },
+        "targetUserId": { "type": "string", "maxLength": 128 },
+        "createdByUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "linkView": { "type": "string", "maxLength": 64 },
+        "relatedEntityId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "type", "targetRoles", "createdByUserId", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable audit trail entry for CampusOS actions.",
+      "type": "object",
+      "properties": {
+        "actorUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "actorRole": { "type": "string", "enum": ["student", "faculty", "admin"], "maxLength": 16 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "module": { "type": "string", "enum": ["Campus Desk", "Academics", "Campus Connect", "Intelligence Engine", "System"], "maxLength": 40 },
+        "details": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUserId", "actorName", "actorRole", "action", "module", "details", "timestamp"]
+    },
+    "CampusConfig": {
+      "title": "CampusConfig",
+      "description": "Global attendance threshold, SLA limit, and intelligence routing rules.",
+      "type": "object",
+      "properties": {
+        "attendanceThreshold": { "type": "number" },
+        "overdueHoursThreshold": { "type": "number" },
+        "departmentRules": { "type": "array" },
+        "updatedByUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["attendanceThreshold", "overdueHoursThreshold", "departmentRules", "updatedByUserId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/user_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User RBAC profiles keyed by Firebase Auth UID."
+    },
+    "/user_profiles/{userId}/notification_reads/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationReadReceipt" },
+      "description": "Per-user read receipts for notifications."
+    },
+    "/user_profiles/{userId}/event_actions/{eventId}": {
+      "schema": { "$ref": "#/entities/UserEventAction" },
+      "description": "Per-user event bookmark and registration state."
+    },
+    "/departments/{departmentId}": {
+      "schema": { "$ref": "#/entities/Department" },
+      "description": "Campus operational and academic departments."
+    },
+    "/students/{studentDocId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Student directory records with PII isolated to owner or faculty/admin."
+    },
+    "/faculty/{facultyDocId}": {
+      "schema": { "$ref": "#/entities/FacultyMember" },
+      "description": "Faculty directory records."
+    },
+    "/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Course subject catalog."
+    },
+    "/timetable_slots/{slotId}": {
+      "schema": { "$ref": "#/entities/TimetableSlot" },
+      "description": "Weekly academic timetable slots."
+    },
+    "/exam_schedules/{examId}": {
+      "schema": { "$ref": "#/entities/ExamSchedule" },
+      "description": "Examination schedule entries."
+    },
+    "/attendance_records/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Per-student attendance records."
+    },
+    "/assignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/Assignment" },
+      "description": "Published course assignments."
+    },
+    "/assignment_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/AssignmentSubmission" },
+      "description": "Student assignment submission statuses."
+    },
+    "/campus_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/CampusRequest" },
+      "description": "Campus Desk tickets evaluated by Campus Intelligence Engine."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Campus Connect announcements."
+    },
+    "/campus_events/{eventId}": {
+      "schema": { "$ref": "#/entities/CampusEvent" },
+      "description": "Campus Connect events."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/CampusNotification" },
+      "description": "Role-targeted notifications."
+    },
+    "/activity_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Audit log entries."
+    },
+    "/campus_config/{configId}": {
+      "schema": { "$ref": "#/entities/CampusConfig" },
+      "description": "Global system configuration document (configId == 'global')."
+    }
+  }
+}

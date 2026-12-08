@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Building2, Mail, Phone, Search, Users } from 'lucide-react';
+import { Building2, Loader2, Mail, Phone, Plus, Search, ShieldAlert, Users, X } from 'lucide-react';
 import { CampusDatabase, User } from '../../types/campus';
 import { computeIntelligenceAnalytics } from '../../services/intelligenceEngine';
-import { getAllStudentsAttendanceOverview } from '../../services/academicCalculator';
+import { facultyService } from '../../services/facultyService';
+import { demoCreateFaculty } from '../../services/demoService';
+import { hasPermission } from '../../services/permissions';
 
 export function DepartmentsView({
   db,
@@ -99,34 +101,35 @@ export function DepartmentsView({
   );
 }
 
-export function PeopleView({ db, user }: { db: CampusDatabase; user: User }) {
-  const [tab, setTab] = useState<'students' | 'faculty'>('students');
+export function PeopleView({
+  db,
+  user,
+  isDemoMode = false,
+  onDemoDbUpdate,
+  onRefreshDatabase,
+  onNavigateToStudents,
+  onToast,
+}: {
+  db: CampusDatabase;
+  user: User;
+  isDemoMode?: boolean;
+  onDemoDbUpdate?: (nextDb: CampusDatabase) => void;
+  onRefreshDatabase: () => Promise<void>;
+  onNavigateToStudents: () => void;
+  onToast: (title: string, type?: 'success' | 'info' | 'error') => void;
+}) {
+  const canManageFaculty = hasPermission(user, 'faculty:manage');
   const [search, setSearch] = useState('');
-  const [onlyLowAttendance, setOnlyLowAttendance] = useState(false);
+  const [showAddFaculty, setShowAddFaculty] = useState(false);
 
-  const studentOverview = useMemo(
-    () =>
-      getAllStudentsAttendanceOverview(
-        db.students,
-        db.attendance,
-        db.config.attendanceThreshold
-      ),
-    [db.students, db.attendance, db.config.attendanceThreshold]
-  );
-
-  const filteredStudents = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return studentOverview
-      .filter((s) => (onlyLowAttendance ? s.belowThreshold : true))
-      .filter((s) => {
-        if (!q) return true;
-        return (
-          s.student.name.toLowerCase().includes(q) ||
-          s.student.rollNumber.toLowerCase().includes(q) ||
-          s.student.email.toLowerCase().includes(q)
-        );
-      });
-  }, [studentOverview, onlyLowAttendance, search]);
+  const [fullName, setFullName] = useState('');
+  const [employeeId, setEmployeeId] = useState('');
+  const [email, setEmail] = useState('');
+  const [departmentId, setDepartmentId] = useState(db.departments[0]?.id ?? '');
+  const [designation, setDesignation] = useState('Assistant Professor');
+  const [specialization, setSpecialization] = useState('');
+  const [officeLocation, setOfficeLocation] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const filteredFaculty = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -135,151 +138,234 @@ export function PeopleView({ db, user }: { db: CampusDatabase; user: User }) {
       return (
         f.name.toLowerCase().includes(q) ||
         f.specialization.toLowerCase().includes(q) ||
-        f.employeeId.toLowerCase().includes(q)
+        f.employeeId.toLowerCase().includes(q) ||
+        f.email.toLowerCase().includes(q)
       );
     });
   }, [db.faculty, search]);
+
+  if (!hasPermission(user, 'faculty:view_all')) {
+    return (
+      <div className="rounded-3xl border border-rose-400/30 bg-[#201E2C] p-8 max-w-xl mx-auto text-center space-y-3">
+        <ShieldAlert className="h-8 w-8 text-rose-300 mx-auto" />
+        <h1 className="text-lg font-bold text-[#F5F3FF]">Administrator Access Required</h1>
+        <p className="text-xs text-[#A6A1B5]">
+          Only administrators can manage faculty and privileged directory accounts.
+        </p>
+      </div>
+    );
+  }
+
+  const handleAddFaculty = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      const payload = {
+        fullName,
+        employeeId,
+        email,
+        departmentId: departmentId || db.departments[0]?.id || '',
+        designation,
+        specialization,
+        officeLocation,
+      };
+      if (isDemoMode && onDemoDbUpdate) {
+        const nextDb = demoCreateFaculty(db, payload, db.departments, user);
+        onDemoDbUpdate(nextDb);
+      } else {
+        await facultyService.createFaculty(payload, db.departments, user);
+        await onRefreshDatabase();
+      }
+      setShowAddFaculty(false);
+      setFullName('');
+      setEmployeeId('');
+      setEmail('');
+      setSpecialization('');
+      setOfficeLocation('');
+      onToast(`Added faculty member ${fullName}`);
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Failed to add faculty member.', 'error');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs text-[#A6A1B5]">
-            Campus Directory · {db.students.length} Students · {db.faculty.length} Faculty (Demo Dataset)
+            Faculty Directory · {db.faculty.length} Faculty Records · {db.students.length} Students
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#F5F3FF]">
-            {user.role === 'faculty' ? 'Student Academic Overview' : 'People Directory'}
+            Faculty &amp; Staff Directory
           </h1>
         </div>
 
-        <div className="inline-flex rounded-xl border border-white/[0.08] bg-[#201E2C] p-1 self-start">
+        <div className="flex items-center gap-2 self-start">
           <button
             type="button"
-            onClick={() => setTab('students')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-              tab === 'students'
-                ? 'bg-[#8B5CF6] text-[#F5F3FF] font-semibold'
-                : 'text-[#A6A1B5] hover:text-[#F5F3FF]'
-            }`}
+            onClick={onNavigateToStudents}
+            className="rounded-xl border border-white/[0.08] bg-[#201E2C] px-3.5 py-2 text-xs font-medium text-[#F5F3FF] hover:border-[#A78BFA]/40 transition-colors whitespace-nowrap"
           >
-            Students ({db.students.length})
+            Open Student Management
           </button>
-          {user.role === 'admin' && (
+          {canManageFaculty && (
             <button
               type="button"
-              onClick={() => setTab('faculty')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                tab === 'faculty'
-                  ? 'bg-[#8B5CF6] text-[#F5F3FF] font-semibold'
-                  : 'text-[#A6A1B5] hover:text-[#F5F3FF]'
-              }`}
+              onClick={() => setShowAddFaculty(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#A78BFA] px-4 py-2 text-xs font-semibold text-[#12121A] hover:brightness-110 transition-all whitespace-nowrap shadow-md shadow-[#8B5CF6]/20"
             >
-              Faculty ({db.faculty.length})
+              <Plus className="h-3.5 w-3.5" />
+              <span>Add Faculty</span>
             </button>
           )}
         </div>
       </div>
 
       {/* Filter Bar */}
-      <div className="rounded-2xl border border-white/[0.08] bg-[#201E2C] p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="rounded-2xl border border-white/[0.08] bg-[#201E2C] p-4 flex items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A6A1B5]" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name, roll number, or specialization..."
+            placeholder="Search faculty by name, ID, email, or specialization..."
             className="w-full rounded-xl border border-white/[0.08] bg-[#17161F] py-1.5 pl-9 pr-3 text-sm text-[#F5F3FF] placeholder:text-[#A6A1B5]/60 focus:border-[#A78BFA]/60 focus:outline-none"
           />
         </div>
-        {tab === 'students' && (
-          <button
-            type="button"
-            onClick={() => setOnlyLowAttendance((v) => !v)}
-            className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-              onlyLowAttendance
-                ? 'border-amber-400/40 bg-amber-400/15 text-amber-200'
-                : 'border-white/[0.08] bg-[#292638] text-[#A6A1B5] hover:text-[#F5F3FF]'
-            }`}
-          >
-            Below {db.config.attendanceThreshold}% Attendance Only
-          </button>
-        )}
       </div>
 
-      {tab === 'students' ? (
-        <div className="rounded-2xl border border-white/[0.08] bg-[#201E2C] overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-white/[0.08] bg-[#181622] text-xs text-[#A6A1B5]">
-                  <th className="py-3 px-4 font-medium">Roll No.</th>
-                  <th className="py-3 px-4 font-medium">Student Name</th>
-                  <th className="py-3 px-4 font-medium hidden md:table-cell">Residence / Block</th>
-                  <th className="py-3 px-4 font-medium text-right">CGPA</th>
-                  <th className="py-3 px-4 font-medium text-right">Attendance</th>
-                  <th className="py-3 px-4 font-medium">Standing</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.06]">
-                {filteredStudents.map((item) => (
-                  <tr key={item.student.id} className="hover:bg-[#292638]/60 transition-colors">
-                    <td className="py-3 px-4 font-mono text-xs text-[#A78BFA]">
-                      {item.student.rollNumber}
-                    </td>
-                    <td className="py-3 px-4">
-                      <p className="text-sm font-medium text-[#F5F3FF]">{item.student.name}</p>
-                      <p className="text-xs text-[#A6A1B5]">{item.student.email}</p>
-                    </td>
-                    <td className="py-3 px-4 hidden md:table-cell text-xs text-[#A6A1B5]">
-                      {item.student.hostelBlock}
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono tabular-nums text-xs text-[#F5F3FF]">
-                      {item.student.cgpa.toFixed(2)}
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono tabular-nums text-sm font-semibold">
-                      <span className={item.belowThreshold ? 'text-amber-300' : 'text-[#67E8F9]'}>
-                        {item.percentage}%
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-xs">
-                      {item.belowThreshold ? (
-                        <span className="text-amber-300 font-medium">At Risk</span>
-                      ) : (
-                        <span className="text-emerald-300">Good Standing</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {filteredFaculty.map((fac) => (
-            <div
-              key={fac.id}
-              className="rounded-2xl border border-white/[0.08] bg-[#201E2C] p-5 space-y-2 hover:border-[#A78BFA]/30 transition-colors"
-            >
-              <div className="flex items-center justify-between text-xs text-[#A6A1B5]">
-                <span className="font-mono text-[#A78BFA]">{fac.employeeId}</span>
-                <span>{fac.officeLocation}</span>
-              </div>
-              <h2 className="text-base font-semibold text-[#F5F3FF] flex items-center gap-2">
-                <Users className="h-4 w-4 text-[#C4B5FD] shrink-0" />
-                <span>{fac.name}</span>
-              </h2>
-              <p className="text-xs text-[#F5F3FF]/90">
-                {fac.designation} · {fac.department}
-              </p>
-              <p className="text-xs text-[#A6A1B5]">Specialization: {fac.specialization}</p>
-              <p className="text-xs text-[#A6A1B5] flex items-center gap-1.5 pt-1">
-                <Phone className="h-3.5 w-3.5 text-[#A78BFA]" />
-                <span>{fac.email}</span>
-              </p>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {filteredFaculty.map((fac) => (
+          <div
+            key={fac.id}
+            className="rounded-2xl border border-white/[0.08] bg-[#201E2C] p-5 space-y-2 hover:border-[#A78BFA]/30 transition-colors"
+          >
+            <div className="flex items-center justify-between text-xs text-[#A6A1B5]">
+              <span className="font-mono text-[#A78BFA]">{fac.employeeId}</span>
+              <span>{fac.officeLocation}</span>
             </div>
-          ))}
+            <h2 className="text-base font-semibold text-[#F5F3FF] flex items-center gap-2">
+              <Users className="h-4 w-4 text-[#C4B5FD] shrink-0" />
+              <span>{fac.name}</span>
+            </h2>
+            <p className="text-xs text-[#F5F3FF]/90">
+              {fac.designation} · {fac.department}
+            </p>
+            <p className="text-xs text-[#A6A1B5]">Specialization: {fac.specialization}</p>
+            <p className="text-xs text-[#A6A1B5] flex items-center gap-1.5 pt-1">
+              <Phone className="h-3.5 w-3.5 text-[#A78BFA]" />
+              <span>{fac.email}</span>
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {showAddFaculty && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <div className="w-full max-w-lg rounded-3xl border border-white/[0.08] bg-[#201E2C] p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+              <h2 className="text-base font-bold text-[#F5F3FF]">Add Faculty Member</h2>
+              <button
+                type="button"
+                onClick={() => setShowAddFaculty(false)}
+                className="rounded-lg p-1 text-[#A6A1B5] hover:text-[#F5F3FF]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <form onSubmit={handleAddFaculty} className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Full Name"
+                  className="rounded-xl border border-white/[0.08] bg-[#17161F] px-3 py-2 text-xs text-[#F5F3FF]"
+                />
+                <input
+                  type="text"
+                  required
+                  value={employeeId}
+                  onChange={(e) => setEmployeeId(e.target.value)}
+                  placeholder="Employee ID (e.g. FAC-210)"
+                  className="rounded-xl border border-white/[0.08] bg-[#17161F] px-3 py-2 text-xs font-mono text-[#F5F3FF]"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="faculty@campusos.edu.in"
+                  className="rounded-xl border border-white/[0.08] bg-[#17161F] px-3 py-2 text-xs text-[#F5F3FF]"
+                />
+                <select
+                  value={departmentId || db.departments[0]?.id || ''}
+                  onChange={(e) => setDepartmentId(e.target.value)}
+                  className="rounded-xl border border-white/[0.08] bg-[#17161F] px-3 py-2 text-xs text-[#F5F3FF]"
+                >
+                  {db.departments.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  required
+                  value={designation}
+                  onChange={(e) => setDesignation(e.target.value)}
+                  placeholder="Designation"
+                  className="rounded-xl border border-white/[0.08] bg-[#17161F] px-3 py-2 text-xs text-[#F5F3FF]"
+                />
+                <input
+                  type="text"
+                  required
+                  value={officeLocation}
+                  onChange={(e) => setOfficeLocation(e.target.value)}
+                  placeholder="Office Location"
+                  className="rounded-xl border border-white/[0.08] bg-[#17161F] px-3 py-2 text-xs text-[#F5F3FF]"
+                />
+              </div>
+              <input
+                type="text"
+                required
+                value={specialization}
+                onChange={(e) => setSpecialization(e.target.value)}
+                placeholder="Specialization"
+                className="w-full rounded-xl border border-white/[0.08] bg-[#17161F] px-3 py-2 text-xs text-[#F5F3FF]"
+              />
+              <p className="rounded-xl border border-white/[0.08] bg-[#17161F] px-3 py-2 text-[11px] text-[#A6A1B5]">
+                Once this faculty member signs in with Google, activate their{' '}
+                <code className="text-[#C4B5FD]">faculty</code> role in Settings &amp; Roles to
+                grant faculty management access.
+              </p>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddFaculty(false)}
+                  className="rounded-xl border border-white/[0.08] bg-[#292638] px-4 py-2 text-xs text-[#F5F3FF]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#A78BFA] px-4 py-2 text-xs font-semibold text-[#12121A]"
+                >
+                  {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  <span>Save Faculty</span>
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>
